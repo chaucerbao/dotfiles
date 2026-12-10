@@ -231,6 +231,14 @@ tools:
     require-marker: true
     root-markers: *prettier-root-markers
 
+  shellcheck-sh: &shellcheck-sh
+    lint-command: 'shellcheck --format=gcc "${INPUT}"'
+    lint-stdin: true
+    lint-formats:
+      - '%f:%l:%c: %trror: %m'
+      - '%f:%l:%c: %tarning: %m'
+      - '%f:%l:%c: %tote: %m'
+
   shfmt-sh: &shfmt-sh
     format-command: 'shfmt ${--indent:tabSize} --binary-next-line --case-indent --simplify --filename=file.sh'
     format-stdin: true
@@ -298,6 +306,7 @@ languages:
 
   sh:
     - <<: *shfmt-sh
+    - <<: *shellcheck-sh
 
   sql:
     - <<: *deno-sql
