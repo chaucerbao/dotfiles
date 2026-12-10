@@ -3,6 +3,7 @@ local root_markers = { '.oxfmtrc.json', '.oxfmtrc.jsonc', 'oxfmt.config.ts', 'ox
 return {
   cmd = { 'oxfmt', '--lsp' },
   filetypes = {
+    'astro',
     'css',
     'graphql',
     'html',

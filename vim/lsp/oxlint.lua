@@ -3,6 +3,7 @@ local root_markers = { '.oxlintrc.json', '.oxlintrc.jsonc', 'oxlint.config.ts', 
 return {
   cmd = { 'oxlint', '--lsp' },
   filetypes = {
+    'astro',
     'javascript',
     'javascriptreact',
     'typescript',
