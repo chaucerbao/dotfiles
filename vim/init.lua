@@ -246,6 +246,9 @@ MiniMisc.safely('later', function()
   vim.keymap.set({ 'n' }, '<Leader>cd', ':lcd %:p:h<CR>:pwd<CR>')
   vim.keymap.set({ 'n' }, '<Leader>h', MiniDiff.toggle_overlay)
   vim.keymap.set({ 'n' }, '<Leader>s', '1z=')
+  vim.keymap.set({ 'n' }, '<C-q>', function()
+    vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace('nvim.multicursor'), 0, -1)
+  end)
   vim.keymap.set({ 'ca' }, 'vh', 'vertical help')
 
   -- Tabs
