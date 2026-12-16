@@ -13,6 +13,7 @@ return {
     'jsonc',
     'lua',
     'markdown',
+    'python',
     'scss',
     'sh',
     'sql',

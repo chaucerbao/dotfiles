@@ -238,6 +238,20 @@ tools:
     require-marker: true
     root-markers: *prettier-root-markers
 
+  ruff-python: &ruff-python
+    format-command: 'ruff format --stdin-filename file.py'
+    format-stdin: true
+    lint-command: 'ruff check --quiet --output-format=github --stdin-filename=file.py'
+    lint-stdin: true
+    lint-formats:
+      - '::%trror title=%.%#,file=%.%#,line=%.%#,col=%.%#,endLine=%.%#,endColumn=%.%#::%f:%l:%c: %m'
+      - '::%tarning title=%.%#,file=%.%#,line=%.%#,col=%.%#,endLine=%.%#,endColumn=%.%#::%f:%l:%c: %m'
+    require-marker: true
+    root-markers: &ruff-root-markers
+      - .ruff.toml
+      - ruff.toml
+      - pyproject.toml
+
   shellcheck-sh: &shellcheck-sh
     lint-command: 'shellcheck --format=gcc "${INPUT}"'
     lint-stdin: true
@@ -308,6 +322,9 @@ languages:
     - <<: *oxfmt-markdown
     - <<: *deno-markdown
     - <<: *prettier-markdown
+
+  python:
+    - <<: *ruff-python
 
   scss: *css
 
