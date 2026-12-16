@@ -1,7 +1,7 @@
 #!/bin/sh
 
 if [ $# -eq 0 ]; then
-  echo 'Usage: init [bash|git|hammerspoon|kitty|mpv|neovim|oxfmt|prettier|screen|tmux|zellij|zsh] ...'
+  echo 'Usage: init [bash|git|hammerspoon|kitty|mpv|neovim|oxfmt|prettier|ruff|screen|tmux|zellij|zsh] ...'
 else
   DOTFILES_ABS="$(
     cd $(dirname $0)
@@ -48,6 +48,10 @@ else
         ;;
       prettier)
         cp $DOTFILES_ABS/.prettierrc $HOME
+        ;;
+      ruff)
+        mkdir -p $HOME/.config/ruff/
+        cp $DOTFILES_ABS/ruff.toml $HOME/.config/ruff/
         ;;
       screen)
         echo "source $DOTFILES_ABS/.screenrc" >>$HOME/.screenrc
