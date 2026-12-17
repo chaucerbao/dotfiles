@@ -40,7 +40,7 @@ alias gstp='git stp'
 alias gsts='git sts'
 
 # Kitty
-[ ! -z "${KITTY_WINDOW_ID:+X}" ] && {
+[ ! -z "${KITTY_PID:+X}" ] && {
   command -v kitty >/dev/null && alias icat='kitty +kitten icat'
   command -v rg >/dev/null && alias rg='rg --hyperlink-format=kitty'
 }
