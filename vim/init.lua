@@ -3,13 +3,6 @@ vim.pack.add({ 'https://github.com/nvim-mini/mini.nvim' })
 
 require('mini.misc').setup()
 
--- Package Manager
-MiniMisc.safely('later', function()
-  vim.pack.add({ 'https://github.com/mason-org/mason.nvim' })
-
-  require('mason').setup()
-end)
-
 -- mini.nvim
 MiniMisc.safely('now', function()
   require('mini.basics').setup({ options = { extra_ui = true }, mappings = { windows = true } })
