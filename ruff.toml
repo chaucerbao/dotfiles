@@ -1,3 +1,5 @@
+cache-dir = "~/.cache/ruff"
+
 [format]
 docstring-code-format = true
 quote-style = "single"
