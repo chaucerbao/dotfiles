@@ -1,41 +1,48 @@
-PROMPT="%(?.%B%F{green}❯%f%b.%B%F{red}❯%f%b) "
+typeset -g _prompt_full="%(?.%B%F{green}.%B%F{red})❯%f%b " _prompt_trans="%F{8}❯%f " _prompt_fd="" _prompt_t0=0
+PROMPT=$_prompt_full
+autoload -Uz add-zsh-hook add-zle-hook-widget
 
-if ((! $+commands[starship])); then
-  RPROMPT="%B%F{cyan}%~%f%b"
-  return
-fi
-
-zmodload zsh/datetime
-typeset -g _fd="" _t0=0
-
-_preexec() { _t0=$((EPOCHREALTIME * 1000)); }
-
-_precmd() {
-  local st=$? dur=""
-  ((_t0)) && {
-    integer ms=$((EPOCHREALTIME * 1000 - _t0))
-    dur=$ms
-    _t0=0
-  }
-  [[ -n $_fd ]] && {
-    zle -F $_fd
-    exec {_fd}<&-
-    _fd=""
+_prompt_clear_rp() {
+  [[ -n $_prompt_fd ]] && {
+    zle -F $_prompt_fd
+    exec {_prompt_fd}<&-
+    _prompt_fd=""
   } 2>/dev/null
   RPROMPT=""
-  exec {_fd}< <(STARSHIP_SHELL=zsh starship prompt --right --status=$st --cmd-duration=$dur)
-  zle -F $_fd _rprompt_done
 }
-
-_rprompt_done() {
-  [[ $1 != $_fd ]] && return
-  local fd=$1
-  RPROMPT="$(<&$fd)"
-  zle -F $fd && exec {fd}<&-
-  _fd=""
+_prompt_init() { PROMPT=$_prompt_full; }
+_prompt_finish() {
+  _prompt_clear_rp
+  PROMPT=$_prompt_trans
   zle && zle reset-prompt
 }
 
-autoload -Uz add-zsh-hook
-add-zsh-hook preexec _preexec
-add-zsh-hook precmd _precmd
+add-zle-hook-widget line-init _prompt_init
+add-zle-hook-widget line-finish _prompt_finish
+TRAPINT() {
+  _prompt_finish
+  _prompt_init; return $((128 + $1))
+}
+
+if (($+commands[starship])); then
+  zmodload zsh/datetime
+  _prompt_preexec() { _prompt_t0=$((EPOCHREALTIME * 1000)); }
+  _prompt_precmd() {
+    local -i st=$? dur=$((_prompt_t0 ? EPOCHREALTIME * 1000 - _prompt_t0 : 0))
+    _prompt_t0=0
+    _prompt_clear_rp
+    exec {_prompt_fd}< <(STARSHIP_SHELL=zsh starship prompt --right --status=$st ${dur:+--cmd-duration=$dur})
+    zle -F $_prompt_fd _prompt_rp_done
+  }
+  _prompt_rp_done() {
+    [[ $1 == $_prompt_fd ]] || return
+    local r=$(<&$1)
+    _prompt_clear_rp
+    RPROMPT=$r
+    zle && zle reset-prompt
+  }
+  add-zsh-hook preexec _prompt_preexec
+else
+  _prompt_precmd() { RPROMPT="%B%F{cyan}%~%f%b"; }
+fi
+add-zsh-hook precmd _prompt_precmd
