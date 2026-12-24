@@ -1,0 +1,20 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+format = ""
+right_format = "$directory( $git_branch)( $git_status)( $cmd_duration)"
+add_newline = false
+command_timeout = 2000
+
+[directory]
+format = "[$path]($style)"
+fish_style_pwd_dir_length = 2
+
+[git_branch]
+format = "on [$symbol$branch]($style)"
+symbol = "\uec6f "
+
+[git_status]
+format = '([\[$all_status$ahead_behind\]]($style))'
+
+[cmd_duration]
+format = "[$duration]($style)"
