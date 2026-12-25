@@ -21,6 +21,7 @@ return {
     'typescript',
     'typescriptreact',
     'yaml',
+    'zsh',
   },
   root_dir = function(_bufnr, on_dir)
     on_dir(vim.fs.root(0, root_markers) or vim.fn.expand('~'))

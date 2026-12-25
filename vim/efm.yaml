@@ -264,6 +264,10 @@ tools:
     format-command: 'shfmt ${--indent:tabSize} --binary-next-line --case-indent --simplify --filename=file.sh'
     format-stdin: true
 
+  shfmt-zsh: &shfmt-zsh
+    format-command: 'shfmt ${--indent:tabSize} --binary-next-line --case-indent --simplify --filename=file.zsh'
+    format-stdin: true
+
   sqlformatter-sql: &sqlformatter-sql
     format-command: 'sql-formatter --language=postgresql'
     format-stdin: true
@@ -348,3 +352,6 @@ languages:
     - <<: *oxfmt-yaml
     - <<: *deno-yaml
     - <<: *prettier-yaml
+
+  zsh:
+    - <<: *shfmt-zsh
