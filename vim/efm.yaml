@@ -99,7 +99,7 @@ tools:
   oxfmt-astro: &oxfmt-astro
     format-command: 'oxfmt --stdin-filepath=file.astro'
     format-stdin: true
-    require-marker: true
+    require-marker: &global false
     root-markers: &oxfmt-root-markers
       - .oxfmtrc.json
       - .oxfmtrc.jsonc
@@ -109,49 +109,49 @@ tools:
   oxfmt-css: &oxfmt-css
     format-command: 'oxfmt --stdin-filepath=file.scss'
     format-stdin: true
-    require-marker: true
+    require-marker: *global
     root-markers: *oxfmt-root-markers
 
   oxfmt-graphql: &oxfmt-graphql
     format-command: 'oxfmt --stdin-filepath=file.graphql'
     format-stdin: true
-    require-marker: true
+    require-marker: *global
     root-markers: *oxfmt-root-markers
 
   oxfmt-html: &oxfmt-html
     format-command: 'oxfmt --stdin-filepath=file.html'
     format-stdin: true
-    require-marker: true
+    require-marker: *global
     root-markers: *oxfmt-root-markers
 
   oxfmt-javascript: &oxfmt-javascript
     format-command: 'oxfmt --stdin-filepath=file.tsx'
     format-stdin: true
-    require-marker: true
+    require-marker: *global
     root-markers: *oxfmt-root-markers
 
   oxfmt-json: &oxfmt-json
     format-command: 'oxfmt --stdin-filepath=file.jsonc'
     format-stdin: true
-    require-marker: true
+    require-marker: *global
     root-markers: *oxfmt-root-markers
 
   oxfmt-markdown: &oxfmt-markdown
     format-command: 'oxfmt --stdin-filepath=file.mdx'
     format-stdin: true
-    require-marker: true
+    require-marker: *global
     root-markers: *oxfmt-root-markers
 
   oxfmt-toml: &oxfmt-toml
     format-command: 'oxfmt --stdin-filepath=file.toml'
     format-stdin: true
-    require-marker: true
+    require-marker: *global
     root-markers: *oxfmt-root-markers
 
   oxfmt-yaml: &oxfmt-yaml
     format-command: 'oxfmt --stdin-filepath=file.yaml'
     format-stdin: true
-    require-marker: true
+    require-marker: *global
     root-markers: *oxfmt-root-markers
 
   oxlint-javascript: &oxlint-javascript
@@ -170,6 +170,7 @@ tools:
   pgformatter-sql: &pgformatter-sql
     format-command: 'pg_format ${--spaces:tabSize} -'
     format-stdin: true
+    require-marker: *global
 
   prettier-css: &prettier-css
     format-command: 'prettierd file.scss ${--range-start=charStart} ${--range-end=charEnd}'
@@ -246,7 +247,7 @@ tools:
     lint-formats:
       - '::%trror title=%.%#,file=%.%#,line=%.%#,col=%.%#,endLine=%.%#,endColumn=%.%#::%f:%l:%c: %m'
       - '::%tarning title=%.%#,file=%.%#,line=%.%#,col=%.%#,endLine=%.%#,endColumn=%.%#::%f:%l:%c: %m'
-    require-marker: true
+    require-marker: *global
     root-markers: &ruff-root-markers
       - .ruff.toml
       - ruff.toml
@@ -263,59 +264,63 @@ tools:
   shfmt-sh: &shfmt-sh
     format-command: 'shfmt ${--indent:tabSize} --binary-next-line --case-indent --simplify --filename=file.sh'
     format-stdin: true
+    require-marker: *global
 
   shfmt-zsh: &shfmt-zsh
     format-command: 'shfmt ${--indent:tabSize} --binary-next-line --case-indent --simplify --filename=file.zsh'
     format-stdin: true
+    require-marker: *global
 
   sqlformatter-sql: &sqlformatter-sql
     format-command: 'sql-formatter --language=postgresql'
     format-stdin: true
+    require-marker: *global
 
   stylua-lua: &stylua-lua
     format-command: 'stylua ${--range-start=charStart} ${--range-end=charEnd} --stdin-filepath="${INPUT}" -'
     format-stdin: true
     format-can-range: true
-    require-marker: true
+    require-marker: *global
     root-markers: &stylua-root-markers
       - .stylua.toml
       - stylua.toml
 
 languages:
   astro:
+    - <<: *oxfmt-astro
     - <<: *biome-astro
 
   css: &css
-    - <<: *biome-css
     - <<: *oxfmt-css
-    - <<: *deno-css
+    - <<: *biome-css
     - <<: *prettier-css
+    - <<: *deno-css
 
   graphql:
-    - <<: *biome-graphql
     - <<: *oxfmt-graphql
+    - <<: *biome-graphql
     - <<: *prettier-graphql
 
   html:
     - <<: *oxfmt-html
-    - <<: *deno-html
     - <<: *prettier-html
+    - <<: *deno-html
 
   javascript: &javascript
-    - <<: *biome-javascript
     - <<: *oxfmt-javascript
-    - <<: *deno-javascript
+    - <<: *biome-javascript
     - <<: *prettier-javascript
+    - <<: *deno-javascript
     - <<: *oxlint-javascript
     - <<: *eslint-javascript
 
   javascriptreact: *javascript
 
   json: &json
-    - <<: *biome-json
     - <<: *oxfmt-json
-    - <<: *deno-json
+    - <<: *biome-json
     - <<: *prettier-json
+    - <<: *deno-json
 
   jsonc: *json
 
@@ -324,8 +329,8 @@ languages:
 
   markdown:
     - <<: *oxfmt-markdown
-    - <<: *deno-markdown
     - <<: *prettier-markdown
+    - <<: *deno-markdown
 
   python:
     - <<: *ruff-python
@@ -337,9 +342,9 @@ languages:
     - <<: *shellcheck-sh
 
   sql:
-    - <<: *deno-sql
     - <<: *sqlformatter-sql
     - <<: *pgformatter-sql
+    - <<: *deno-sql
 
   toml:
     - <<: *oxfmt-toml
@@ -350,8 +355,8 @@ languages:
 
   yaml:
     - <<: *oxfmt-yaml
-    - <<: *deno-yaml
     - <<: *prettier-yaml
+    - <<: *deno-yaml
 
   zsh:
     - <<: *shfmt-zsh

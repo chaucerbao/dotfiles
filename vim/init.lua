@@ -325,71 +325,18 @@ MiniMisc.safely('later', function()
 end)
 
 -- Formatting
-MiniMisc.safely('now', function()
-  vim.api.nvim_create_autocmd('FileType', {
-    callback = function(args)
-      local filetype_ext = {
-        css = 'scss',
-        graphql = 'graphql',
-        html = 'html',
-        javascript = 'tsx',
-        javascriptreact = 'tsx',
-        json = 'jsonc',
-        lua = 'lua',
-        markdown = 'mdx',
-        sh = 'sh',
-        toml = 'toml',
-        typescript = 'tsx',
-        typescriptreact = 'tsx',
-        yaml = 'yaml',
-        zsh = 'zsh',
-      }
-
-      local filetype = vim.bo[args.buf].filetype
-      local ext = filetype_ext[filetype]
-      local file = ext and 'file.' .. ext
-      local indent_size = vim.bo.shiftwidth > 0 and vim.bo.shiftwidth or vim.bo.tabstop
-
-      vim.bo.formatprg = ext
-          and ((ext == 'lua' and 'stylua -') or ((ext == 'sh' or ext == 'zsh') and 'shfmt --binary-next-line --case-indent --simplify --indent=' .. indent_size .. ' --filename="' .. file .. '"') or ('oxfmt --stdin-filepath="' .. file .. '"'))
-        or ''
-    end,
-  })
-end)
-
 MiniMisc.safely('later', function()
-  local function format_buffer(lsp_names)
-    if lsp_names and #lsp_names > 0 then
-      local clients = {}
-      for _, client in ipairs(vim.lsp.get_clients({ method = 'textDocument/formatting', bufnr = 0 })) do
-        clients[client.name] = client
-      end
-
-      for _, lsp_name in ipairs(lsp_names) do
-        if clients[lsp_name] and pcall(vim.lsp.buf.format, { name = clients[lsp_name].name }) then
-          return
-        end
-      end
+  local function format_buffer()
+    if #vim.lsp.get_clients({ name = 'efm-langserver', method = 'textDocument/formatting', bufnr = 0 }) > 0 then
+      vim.lsp.buf.format({ name = 'efm-langserver' })
     end
-
-    if vim.bo.formatprg == '' then
-      return
-    end
-
-    local cursor = vim.api.nvim_win_get_cursor(0)
-    vim.cmd('silent keepjumps normal! gggqG')
-    vim.api.nvim_win_set_cursor(0, { math.min(vim.api.nvim_buf_line_count(0), cursor[1]), cursor[2] })
   end
 
-  vim.keymap.set({ 'n', 'x' }, 'gq', function()
-    format_buffer({ 'efm-langserver' })
-  end)
+  vim.keymap.set({ 'n', 'x' }, 'gq', format_buffer)
 
   vim.api.nvim_create_autocmd('BufWritePre', {
     group = vim.api.nvim_create_augroup('FormatOnSave', { clear = true }),
-    callback = function()
-      format_buffer({ 'efm-langserver' })
-    end,
+    callback = format_buffer,
   })
 end)
 
