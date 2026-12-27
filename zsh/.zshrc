@@ -12,11 +12,11 @@ export PATH
 # Cache Tool Output until Binary Updates
 _cache_init() {
   local cache="$ZSH_CACHE/$1.zsh" bin="${commands[$2]:A}"
-  [[ -z $bin ]] && return
-  if [[ ! -f $cache || $bin -nt $cache ]]; then
+  (($+commands[$2] || $+functions[$2])) || return
+  [[ ! -f $cache || (-n $bin && $bin -nt $cache) ]] && {
     "${@:2}" >|"$cache"
     zcompile "$cache"
-  fi
+  }
   source "$cache"
 }
 
